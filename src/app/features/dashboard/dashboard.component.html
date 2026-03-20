@@ -1,0 +1,152 @@
+<div class="dashboard">
+
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div>
+      <h1 class="dashboard-title">Dashboard</h1>
+      <p class="dashboard-subtitle">Resumen general de tu gimnasio</p>
+    </div>
+  </div>
+
+  <!-- Tarjetas de resumen -->
+  @if (loading()) {
+    <div class="stats-grid">
+      @for (i of [1,2,3,4]; track i) {
+        <p-skeleton height="120px" borderRadius="12px" />
+      }
+    </div>
+  } @else {
+    <div class="stats-grid">
+
+      <div class="stat-card primary">
+        <div class="stat-icon"><i class="pi pi-users"></i></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ totalActivos }}</span>
+          <span class="stat-label">Miembros Activos</span>
+        </div>
+      </div>
+
+      <div class="stat-card success">
+        <div class="stat-icon"><i class="pi pi-dollar"></i></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ resumen()?.total_ingresos | currency:'MXN':'symbol':'1.0-0' }}</span>
+          <span class="stat-label">Ingresos Totales</span>
+        </div>
+      </div>
+
+      <div class="stat-card warning">
+        <div class="stat-icon"><i class="pi pi-credit-card"></i></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ resumen()?.total_pagos }}</span>
+          <span class="stat-label">Pagos Registrados</span>
+        </div>
+      </div>
+
+      <div class="stat-card danger">
+        <div class="stat-icon"><i class="pi pi-clock"></i></div>
+        <div class="stat-info">
+          <span class="stat-value">{{ membresiasPorVencer().length }}</span>
+          <span class="stat-label">Membresías por Vencer</span>
+        </div>
+      </div>
+
+    </div>
+  }
+
+  <!-- Gráfica + Membresías por vencer -->
+  <div class="dashboard-grid">
+
+    <!-- Gráfica de ingresos -->
+    <div class="card chart-card">
+      <div class="card-header">
+        <h3>Ingresos últimos 6 meses</h3>
+      </div>
+      <div class="chart-wrapper">
+        @if (loading()) {
+          <p-skeleton height="250px" />
+        } @else {
+          <p-chart
+            type="line"
+            [data]="chartData()"
+            [options]="chartOptions()"
+            height="250px"
+          />
+        }
+      </div>
+    </div>
+
+    <!-- Membresías por vencer -->
+    <div class="card">
+      <div class="card-header">
+        <h3>⚠️ Membresías por vencer</h3>
+        <span class="badge warning">{{ membresiasPorVencer().length }}</span>
+      </div>
+      @if (loading()) {
+        <p-skeleton height="200px" />
+      } @else if (membresiasPorVencer().length === 0) {
+        <div class="empty-state">
+          <i class="pi pi-check-circle"></i>
+          <span>Sin vencimientos próximos</span>
+        </div>
+      } @else {
+        <div class="vencimientos-list">
+          @for (pago of membresiasPorVencer(); track pago.id) {
+            <div class="vencimiento-item">
+              <div class="vencimiento-info">
+                <span class="vencimiento-id">#{{ pago.miembro_id }}</span>
+                <span class="vencimiento-fecha">Vence: {{ pago.fecha_vencimiento | date:'dd/MM/yyyy' }}</span>
+              </div>
+              <span class="dias-badge" [class.urgent]="getDiasRestantes(pago.fecha_vencimiento) <= 3">
+                {{ getDiasRestantes(pago.fecha_vencimiento) }} días
+              </span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+  </div>
+
+  <!-- Pagos recientes -->
+  <div class="card">
+    <div class="card-header">
+      <h3>Pagos Recientes</h3>
+    </div>
+    @if (loading()) {
+      <p-skeleton height="200px" />
+    } @else {
+      <p-table [value]="pagosRecientes()" [tableStyle]="{'min-width': '100%'}" styleClass="p-datatable-sm">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>#</th>
+            <th>Miembro</th>
+            <th>Método</th>
+            <th>Descuento</th>
+            <th>Total</th>
+            <th>Fecha</th>
+            <th>Vence</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-pago>
+          <tr>
+            <td>{{ pago.id }}</td>
+            <td>#{{ pago.miembro_id }}</td>
+            <td>
+              <p-tag [value]="pago.metodo_pago" severity="info" />
+            </td>
+            <td>{{ pago.descuento_aplicado | currency:'MXN':'symbol':'1.0-0' }}</td>
+            <td><strong>{{ pago.precio_final | currency:'MXN':'symbol':'1.0-0' }}</strong></td>
+            <td>{{ pago.fecha_pago | date:'dd/MM/yyyy' }}</td>
+            <td>{{ pago.fecha_vencimiento | date:'dd/MM/yyyy' }}</td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="7" class="text-center p-4">Sin pagos registrados</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    }
+  </div>
+
+</div>

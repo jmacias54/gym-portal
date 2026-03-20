@@ -1,0 +1,168 @@
+<p-toast />
+<p-confirmDialog />
+
+<div class="membresias-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Membresías</h1>
+      <p class="page-subtitle">Gestiona los planes de tu gimnasio</p>
+    </div>
+    <p-button
+      label="Nueva Membresía"
+      icon="pi pi-plus"
+      (onClick)="openCreate()"
+    />
+  </div>
+
+  <!-- Tabla -->
+  @if (loading()) {
+    <p-skeleton height="400px" borderRadius="12px" />
+  } @else {
+    <div class="card">
+      <p-table
+        [value]="membresias()"
+        [tableStyle]="{'min-width': '100%'}"
+        styleClass="p-datatable-sm"
+        [paginator]="true"
+        [rows]="10"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Nombre</th>
+            <th>Duración</th>
+            <th>Precio</th>
+            <th>Actividades</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-m>
+          <tr>
+            <td>Nombre :<strong>{{ m.nombre }}</strong></td>
+            <td>Duración : {{ m.duracion_dias }} días</td>
+            <td>Precio : {{ m.precio_base | currency:'MXN':'symbol':'1.0-0' }}</td>
+            <td>
+              <div class="actividades-tags">
+                @for (a of m.actividades; track a.id) {
+                  <p-tag [value]="a.nombre" severity="info" />
+                }
+                @if (m.actividades.length === 0) {
+                  <span class="text-secondary">Sin actividades</span>
+                }
+              </div>
+            </td>
+            <td>
+              <p-tag
+                [value]="m.activa ? 'Activa' : 'Inactiva'"
+                [severity]="getSeverity(m.activa)"
+              />
+            </td>
+            <td>
+              <div class="actions">
+                <p-button
+                  icon="pi pi-pencil"
+                  [text]="true"
+                  severity="info"
+                  (onClick)="openEdit(m)"
+                  pTooltip="Editar"
+                />
+                <p-button
+                  icon="pi pi-trash"
+                  [text]="true"
+                  severity="danger"
+                  (onClick)="confirmDelete(m)"
+                  pTooltip="Desactivar"
+                />
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="6" class="empty-msg">Sin membresías registradas</td>
+          </tr>
+        </ng-template>
+
+      </p-table>
+    </div>
+  }
+
+</div>
+
+<!-- Dialog crear/editar -->
+<p-dialog
+  [header]="isEditing ? 'Editar Membresía' : 'Nueva Membresía'"
+  [(visible)]="dialogVisible"
+  [modal]="true"
+  [style]="{ width: '500px' }"
+  [draggable]="false"
+>
+  <form [formGroup]="form" class="dialog-form">
+
+    <div class="field">
+      <label>Nombre *</label>
+      <input pInputText formControlName="nombre" placeholder="Ej. Plan Mensual" class="w-full" />
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>Duración (días) *</label>
+        <p-inputNumber formControlName="duracion_dias" [min]="1" class="w-full" />
+      </div>
+      <div class="field">
+        <label>Precio base *</label>
+        <p-inputNumber
+          formControlName="precio_base"
+          mode="currency"
+          currency="MXN"
+          locale="es-MX"
+          class="w-full"
+        />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Actividades incluidas</label>
+      <p-multiSelect
+        formControlName="actividad_ids"
+        [options]="actividades()"
+        optionLabel="nombre"
+        optionValue="id"
+        placeholder="Selecciona actividades"
+        display="chip"
+        class="w-full"
+      />
+    </div>
+
+    <div class="field">
+      <label>Estado</label>
+      <p-toggleButton
+        formControlName="activa"
+        onLabel="Activa"
+        offLabel="Inactiva"
+        onIcon="pi pi-check"
+        offIcon="pi pi-times"
+      />
+    </div>
+
+  </form>
+
+  <ng-template pTemplate="footer">
+    <p-button
+      label="Cancelar"
+      [text]="true"
+      severity="secondary"
+      (onClick)="dialogVisible.set(false)"
+    />
+    <p-button
+      [label]="isEditing ? 'Guardar cambios' : 'Crear membresía'"
+      [loading]="saving()"
+      [disabled]="form.invalid"
+      (onClick)="onSave()"
+    />
+  </ng-template>
+</p-dialog>

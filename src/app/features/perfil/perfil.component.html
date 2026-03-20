@@ -1,0 +1,109 @@
+<p-toast />
+
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Mi Perfil</h1>
+      <p class="page-subtitle">Información de tu cuenta</p>
+    </div>
+  </div>
+
+  <div class="perfil-grid">
+
+    <!-- Info del usuario -->
+    <div class="card info-card">
+      <div class="avatar-section">
+        <p-avatar
+          [label]="auth.usuario()?.nombre?.charAt(0)?.toUpperCase() ?? 'U'"
+          shape="circle"
+          size="xlarge"
+          [style]="{ background: '#6366f1', color: '#fff', fontWeight: '800', fontSize: '2rem' }"
+        />
+        <div>
+          <h2 class="usuario-nombre">{{ auth.usuario()?.nombre }}</h2>
+          <p class="usuario-email">{{ auth.usuario()?.email }}</p>
+          <p-tag [value]="auth.usuario()?.rol ?? ''" [severity]="getRolSeverity(auth.usuario()?.rol ?? '')" />
+        </div>
+      </div>
+
+      <p-divider />
+
+      <div class="info-items">
+        <div class="info-item">
+          <span class="info-label"><i class="pi pi-user"></i> Nombre</span>
+          <span class="info-value">{{ auth.usuario()?.nombre }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="pi pi-envelope"></i> Email</span>
+          <span class="info-value">{{ auth.usuario()?.email }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label"><i class="pi pi-shield"></i> Rol</span>
+          <span class="info-value">{{ auth.usuario()?.rol }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cambiar contraseña -->
+    <div class="card password-card">
+      <div class="card-header">
+        <h3>Cambiar contraseña</h3>
+      </div>
+
+      <form [formGroup]="form" class="dialog-form" (ngSubmit)="onSubmit()">
+
+        <div class="field">
+          <label>Contraseña actual *</label>
+          <p-password
+            formControlName="password_actual"
+            [feedback]="false"
+            [toggleMask]="true"
+            styleClass="w-full"
+            inputStyleClass="w-full"
+          />
+        </div>
+
+        <div class="field">
+          <label>Nueva contraseña *</label>
+          <p-password
+            formControlName="nueva_password"
+            [feedback]="true"
+            [toggleMask]="true"
+            styleClass="w-full"
+            inputStyleClass="w-full"
+          />
+          @if (form.get('nueva_password')?.invalid && form.get('nueva_password')?.touched) {
+            <small class="error-msg">Mínimo 8 caracteres</small>
+          }
+        </div>
+
+        <div class="field">
+          <label>Confirmar contraseña *</label>
+          <p-password
+            formControlName="confirmar_password"
+            [feedback]="false"
+            [toggleMask]="true"
+            styleClass="w-full"
+            inputStyleClass="w-full"
+          />
+          @if (passwordMismatch) {
+            <small class="error-msg">Las contraseñas no coinciden</small>
+          }
+        </div>
+
+        <p-button
+          type="submit"
+          label="Actualizar contraseña"
+          icon="pi pi-lock"
+          [loading]="saving()"
+          [disabled]="form.invalid"
+          styleClass="w-full"
+        />
+
+      </form>
+    </div>
+
+  </div>
+
+</div>

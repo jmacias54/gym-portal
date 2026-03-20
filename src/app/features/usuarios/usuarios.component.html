@@ -1,0 +1,122 @@
+<p-toast />
+<p-confirmDialog />
+
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Usuarios</h1>
+      <p class="page-subtitle">Gestiona los usuarios del sistema</p>
+    </div>
+    <p-button label="Nuevo Usuario" icon="pi pi-plus" (onClick)="openCreate()" />
+  </div>
+
+  @if (loading()) {
+    <p-skeleton height="400px" borderRadius="12px" />
+  } @else {
+    <div class="card">
+      <p-table [value]="usuarios()" styleClass="p-datatable-sm" [paginator]="true" [rows]="10">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-u>
+          <tr>
+            <td>
+              <div class="user-cell">
+                <span class="avatar">{{ u.nombre.charAt(0) }}</span>
+                <strong>{{ u.nombre }}</strong>
+              </div>
+            </td>
+            <td>{{ u.email }}</td>
+            <td><p-tag [value]="u.rol" [severity]="getRolSeverity(u.rol)" /></td>
+            <td><p-tag [value]="u.activo ? 'Activo' : 'Inactivo'" [severity]="u.activo ? 'success' : 'danger'" /></td>
+            <td>
+              <div class="actions">
+                <p-button icon="pi pi-pencil" [text]="true" severity="info" (onClick)="openEdit(u)" pTooltip="Editar" />
+                <p-button icon="pi pi-trash" [text]="true" severity="danger" (onClick)="confirmDelete(u)" pTooltip="Desactivar" />
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr><td colspan="5" class="empty-msg">Sin usuarios registrados</td></tr>
+        </ng-template>
+      </p-table>
+    </div>
+  }
+
+</div>
+
+<p-dialog
+  [header]="isEditing ? 'Editar Usuario' : 'Nuevo Usuario'"
+  [(visible)]="dialogVisible"
+  [modal]="true"
+  [style]="{ width: '480px' }"
+  [draggable]="false"
+>
+  <form [formGroup]="form" class="dialog-form">
+
+    <div class="field">
+      <label>Nombre *</label>
+      <input pInputText formControlName="nombre" class="w-full" />
+    </div>
+
+    <div class="field">
+      <label>Email *</label>
+      <input pInputText formControlName="email" type="email" class="w-full" />
+    </div>
+
+    <div class="field">
+      <label>{{ isEditing ? 'Nueva contraseña (opcional)' : 'Contraseña *' }}</label>
+      <p-password
+        formControlName="password"
+        [feedback]="true"
+        [toggleMask]="true"
+        styleClass="w-full"
+        inputStyleClass="w-full"
+      />
+    </div>
+
+    <div class="field">
+      <label>Rol *</label>
+      <p-select
+        formControlName="rol"
+        [options]="rolOptionsFull"
+        optionLabel="label"
+        optionValue="value"
+        class="w-full"
+      />
+    </div>
+
+    @if (auth.isSuperAdmin()) {
+      <div class="field">
+        <label>Gym *</label>
+        <p-select
+          formControlName="gym_id"
+          [options]="gyms()"
+          optionLabel="nombre"
+          optionValue="id"
+          placeholder="Selecciona gym"
+          class="w-full"
+        />
+      </div>
+    }
+
+  </form>
+
+  <ng-template pTemplate="footer">
+    <p-button label="Cancelar" [text]="true" severity="secondary" (onClick)="dialogVisible.set(false)" />
+    <p-button
+      [label]="isEditing ? 'Guardar cambios' : 'Crear usuario'"
+      [loading]="saving()"
+      [disabled]="form.invalid"
+      (onClick)="onSave()"
+    />
+  </ng-template>
+</p-dialog>

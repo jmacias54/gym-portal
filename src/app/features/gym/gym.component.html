@@ -1,0 +1,116 @@
+<p-toast />
+
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Gimnasio</h1>
+      <p class="page-subtitle">Información y configuración del gym</p>
+    </div>
+    @if (auth.isSuperAdmin()) {
+      <p-button label="Nuevo Gym" icon="pi pi-plus" (onClick)="openCreate()" />
+    }
+  </div>
+
+  @if (loading()) {
+    <p-skeleton height="300px" borderRadius="12px" />
+  } @else {
+
+    <!-- SUPERADMIN: tabla de todos los gyms -->
+    @if (auth.isSuperAdmin()) {
+      <div class="card">
+        <p-table [value]="gyms()" styleClass="p-datatable-sm" [paginator]="true" [rows]="10">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Nombre</th>
+              <th>Dirección</th>
+              <th>Teléfono</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-g>
+            <tr>
+              <td><strong>{{ g.nombre }}</strong></td>
+              <td>{{ g.direccion || '—' }}</td>
+              <td>{{ g.telefono || '—' }}</td>
+              <td><p-tag [value]="g.activo ? 'Activo' : 'Inactivo'" [severity]="g.activo ? 'success' : 'danger'" /></td>
+              <td>
+                <p-button icon="pi pi-pencil" [text]="true" severity="info" (onClick)="openEdit(g)" pTooltip="Editar" />
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr><td colspan="5" class="empty-msg">Sin gyms registrados</td></tr>
+          </ng-template>
+        </p-table>
+      </div>
+    }
+
+    <!-- ADMIN: info de su gym -->
+    @if (!auth.isSuperAdmin() && gymActual()) {
+      <div class="gym-card">
+        <div class="gym-header">
+          <div class="gym-icon">🏋️</div>
+          <div>
+            <h2 class="gym-nombre">{{ gymActual()!.nombre }}</h2>
+            <p-tag [value]="gymActual()!.activo ? 'Activo' : 'Inactivo'" [severity]="gymActual()!.activo ? 'success' : 'danger'" />
+          </div>
+          <p-button icon="pi pi-pencil" label="Editar" [text]="true" (onClick)="openEdit(gymActual()!)" styleClass="ml-auto" />
+        </div>
+
+        <p-divider />
+
+        <div class="gym-info-grid">
+          <div class="info-item">
+            <span class="info-label"><i class="pi pi-map-marker"></i> Dirección</span>
+            <span class="info-value">{{ gymActual()!.direccion || 'No registrada' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label"><i class="pi pi-phone"></i> Teléfono</span>
+            <span class="info-value">{{ gymActual()!.telefono || 'No registrado' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label"><i class="pi pi-hashtag"></i> ID</span>
+            <span class="info-value">#{{ gymActual()!.id }}</span>
+          </div>
+        </div>
+      </div>
+    }
+
+  }
+
+</div>
+
+<!-- Dialog -->
+<p-dialog
+  [header]="editingId() ? 'Editar Gym' : 'Nuevo Gym'"
+  [(visible)]="dialogVisible"
+  [modal]="true"
+  [style]="{ width: '450px' }"
+  [draggable]="false"
+>
+  <form [formGroup]="form" class="dialog-form">
+    <div class="field">
+      <label>Nombre *</label>
+      <input pInputText formControlName="nombre" class="w-full" />
+    </div>
+    <div class="field">
+      <label>Dirección</label>
+      <input pInputText formControlName="direccion" class="w-full" />
+    </div>
+    <div class="field">
+      <label>Teléfono</label>
+      <input pInputText formControlName="telefono" class="w-full" />
+    </div>
+    <div class="field">
+      <label>Estado</label>
+      <p-toggleButton formControlName="activo" onLabel="Activo" offLabel="Inactivo" onIcon="pi pi-check" offIcon="pi pi-times" />
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <p-button label="Cancelar" [text]="true" severity="secondary" (onClick)="dialogVisible.set(false)" />
+    <p-button [label]="editingId() ? 'Guardar' : 'Crear'" [loading]="saving()" [disabled]="form.invalid" (onClick)="onSave()" />
+  </ng-template>
+</p-dialog>

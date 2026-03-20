@@ -1,1 +1,87 @@
-/* You can add global styles to this file, and also import other style files */
+
+// Fuente local desde node_modules
+@import "@fontsource/inter/300.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+
+// PrimeNG
+@import "primeicons/primeicons.css";
+@import "primeflex/primeflex.css";
+
+// ── Variables globales ─────────────────────────
+:root {
+  --font-family: 'Inter', sans-serif;
+  --sidebar-width: 260px;
+  --sidebar-collapsed-width: 70px;
+  --navbar-height: 64px;
+
+  // Colores deportivos
+  --gym-primary: #6366f1;
+  --gym-primary-dark: #4f46e5;
+  --gym-accent: #f59e0b;
+  --gym-danger: #ef4444;
+  --gym-success: #22c55e;
+}
+
+// ── Reset y base ───────────────────────────────
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: var(--font-family);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+// ── Dark mode ──────────────────────────────────
+.dark-mode {
+  --surface-ground: #0f172a;
+  --surface-card: #1e293b;
+  --surface-border: #334155;
+  --surface-hover: #334155;
+  --text-color: #f1f5f9;
+  --text-color-secondary: #94a3b8;
+  --primary-color: var(--gym-primary);
+}
+
+// ── Light mode ─────────────────────────────────
+body:not(.dark-mode) {
+  --surface-ground: #f1f5f9;
+  --surface-card: #ffffff;
+  --surface-border: #e2e8f0;
+  --surface-hover: #f8fafc;
+  --text-color: #0f172a;
+  --text-color-secondary: #64748b;
+  --primary-color: var(--gym-primary);
+}
+
+// ── Scrollbar personalizado ────────────────────
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--surface-border);
+  border-radius: 3px;
+  &:hover { background: var(--gym-primary); }
+}
+
+// Fix z-index de overlays dentro de dialogs
+.p-dialog {
+  .p-overlay {
+    z-index: 9999 !important;
+  }
+}
+
+// Fix scroll del dialog
+.p-dialog-content {
+  overflow: visible !important;
+}
+
+.p-dialog-mask {
+  overflow-y: auto !important;
+}

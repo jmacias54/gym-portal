@@ -1,0 +1,77 @@
+<p-toast />
+<p-confirmDialog />
+
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Actividades</h1>
+      <p class="page-subtitle">Gestiona las actividades de tu gimnasio</p>
+    </div>
+    <p-button label="Nueva Actividad" icon="pi pi-plus" (onClick)="openCreate()" />
+  </div>
+
+  @if (loading()) {
+    <p-skeleton height="400px" borderRadius="12px" />
+  } @else {
+    <div class="card">
+      <p-table [value]="actividades()" styleClass="p-datatable-sm" [paginator]="true" [rows]="10">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-a>
+          <tr>
+            <td><strong>{{ a.nombre }}</strong></td>
+            <td>{{ a.descripcion || '—' }}</td>
+            <td>
+              <p-tag [value]="a.activa ? 'Activa' : 'Inactiva'" [severity]="a.activa ? 'success' : 'danger'" />
+            </td>
+            <td>
+              <div class="actions">
+                <p-button icon="pi pi-pencil" [text]="true" severity="info" (onClick)="openEdit(a)" pTooltip="Editar" />
+                <p-button icon="pi pi-trash" [text]="true" severity="danger" (onClick)="confirmDelete(a)" pTooltip="Desactivar" />
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr><td colspan="4" class="empty-msg">Sin actividades registradas</td></tr>
+        </ng-template>
+      </p-table>
+    </div>
+  }
+
+</div>
+
+<p-dialog
+  [header]="isEditing ? 'Editar Actividad' : 'Nueva Actividad'"
+  [(visible)]="dialogVisible"
+  [modal]="true"
+  [style]="{ width: '450px' }"
+  [draggable]="false"
+>
+  <form [formGroup]="form" class="dialog-form">
+    <div class="field">
+      <label>Nombre *</label>
+      <input pInputText formControlName="nombre" class="w-full" />
+    </div>
+    <div class="field">
+      <label>Descripción</label>
+      <textarea pTextarea formControlName="descripcion" rows="3" class="w-full"></textarea>
+    </div>
+    <div class="field">
+      <label>Estado</label>
+      <p-toggleButton formControlName="activa" onLabel="Activa" offLabel="Inactiva" onIcon="pi pi-check" offIcon="pi pi-times" />
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <p-button label="Cancelar" [text]="true" severity="secondary" (onClick)="dialogVisible.set(false)" />
+    <p-button [label]="isEditing ? 'Guardar' : 'Crear'" [loading]="saving()" [disabled]="form.invalid" (onClick)="onSave()" />
+  </ng-template>
+</p-dialog>

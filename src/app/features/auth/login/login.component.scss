@@ -1,0 +1,9 @@
+:host {
+  display: block;
+  height: 100vh;
+  background-color: var(--surface-ground);
+}
+
+.min-h-screen {
+  min-height: 100vh;
+}

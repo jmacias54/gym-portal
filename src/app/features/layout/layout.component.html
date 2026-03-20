@@ -1,0 +1,153 @@
+<p-toast />
+<div class="layout-wrapper" [class.sidebar-collapsed]="sidebarCollapsed()">
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      @if (!sidebarCollapsed()) {
+        <div class="brand">
+          <span class="brand-icon">💪</span>
+          <span class="brand-name"> {{ auth.isSuperAdmin() ? 'GymApp' : (auth.usuario()?.gym_nombre ?? 'GymApp') }}</span>
+        </div>
+      }
+      <button
+        class="icon-btn"
+        (click)="toggleSidebar()"
+        [pTooltip]="sidebarCollapsed() ? 'Expandir' : 'Colapsar'"
+        tooltipPosition="right"
+      >
+        <i [class]="sidebarCollapsed() ? 'pi pi-bars' : 'pi pi-arrow-left'"></i>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul class="nav-list">
+        @for (item of menuItems; track item.route) {
+          <li>
+            <a
+              [routerLink]="item.route"
+              routerLinkActive="active"
+              class="nav-item"
+              [pTooltip]="sidebarCollapsed() ? item.label : ''"
+              tooltipPosition="right"
+            >
+              <span class="nav-icon"><i [class]="item.icon"></i></span>
+              @if (!sidebarCollapsed()) {
+                <span class="nav-label">{{ item.label }}</span>
+              }
+            </a>
+          </li>
+        }
+      </ul>
+
+      @if (auth.isAdmin()) {
+        <div class="nav-section">
+          @if (!sidebarCollapsed()) {
+            <span class="nav-section-label">Admin</span>
+          }
+        </div>
+        <ul class="nav-list">
+          @for (item of adminItems; track item.route) {
+            <li>
+              <a
+                [routerLink]="item.route"
+                routerLinkActive="active"
+                class="nav-item"
+                [pTooltip]="sidebarCollapsed() ? item.label : ''"
+                tooltipPosition="right"
+              >
+                <span class="nav-icon"><i [class]="item.icon"></i></span>
+                @if (!sidebarCollapsed()) {
+                  <span class="nav-label">{{ item.label }}</span>
+                }
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </nav>
+
+    <!-- Footer del sidebar -->
+    <div class="sidebar-footer">
+      <div class="user-card" [class.centered]="sidebarCollapsed()">
+        <!-- 👇 click en el avatar navega al perfil -->
+        <a
+          routerLink="/perfil"
+          style="
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-decoration: none;
+            overflow: hidden;
+            flex: 1;
+          "
+        >
+          <p-avatar
+            [label]="auth.usuario()?.nombre?.charAt(0)?.toUpperCase() ?? 'U'"
+            shape="circle"
+            [style]="{
+              background: 'var(--gym-primary)',
+              color: '#fff',
+              fontWeight: '700',
+              cursor: 'pointer',
+            }"
+          />
+          @if (!sidebarCollapsed()) {
+            <div class="user-info">
+              <span class="user-name">{{ auth.usuario()?.nombre }}</span>
+              <span class="user-rol">{{ auth.usuario()?.rol }}</span>
+            </div>
+          }
+        </a>
+      </div>
+      <button
+        class="icon-btn danger"
+        (click)="logout()"
+        pTooltip="Cerrar sesión"
+        tooltipPosition="right"
+      >
+        <i class="pi pi-sign-out"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <div class="main-wrapper">
+    <!-- Navbar -->
+    <header class="navbar">
+      <div class="navbar-left">
+        <span class="page-greeting"
+          >Bienvenido, <strong>{{ auth.usuario()?.nombre }}</strong> 👋</span
+        >
+      </div>
+      <div class="navbar-right">
+        @if (auth.isSuperAdmin()) {
+          <p-select
+            [options]="gymContext.gyms()"
+            [(ngModel)]="gymContext.gymActivo"
+            optionLabel="nombre"
+            placeholder="Selecciona gym"
+            [style]="{ minWidth: '200px' }"
+            (onChange)="onGymChange($event.value)"
+          />
+        }
+
+        <button
+          class="icon-btn"
+          (click)="theme.toggle()"
+          [pTooltip]="theme.isDark() ? 'Modo claro' : 'Modo oscuro'"
+          tooltipPosition="left"
+        >
+          <i [class]="theme.isDark() ? 'pi pi-sun' : 'pi pi-moon'"></i>
+        </button>
+        <div class="navbar-badge">
+          <span class="rol-badge">{{ auth.usuario()?.rol }}</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenido -->
+    <main class="main-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

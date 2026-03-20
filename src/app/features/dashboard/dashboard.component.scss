@@ -1,0 +1,232 @@
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+// ── Header ─────────────────────────────────────
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dashboard-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-color);
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+
+.dashboard-subtitle {
+  font-size: 0.875rem;
+  color: var(--text-color-secondary);
+  margin: 0.25rem 0 0;
+}
+
+// ── Stats grid ─────────────────────────────────
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.stat-card {
+  background: var(--surface-card);
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border: 1px solid var(--surface-border);
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  }
+
+  &.primary .stat-icon { background: rgba(99,102,241,0.12); color: #6366f1; }
+  &.success .stat-icon { background: rgba(34,197,94,0.12);  color: #22c55e; }
+  &.warning .stat-icon { background: rgba(245,158,11,0.12); color: #f59e0b; }
+  &.danger  .stat-icon { background: rgba(239,68,68,0.12);  color: #ef4444; }
+}
+
+.stat-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  i { font-size: 1.4rem; }
+}
+
+.stat-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-color);
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  color: var(--text-color-secondary);
+  font-weight: 500;
+}
+
+// ── Dashboard grid ─────────────────────────────
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1rem;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ── Card ───────────────────────────────────────
+.card {
+  background: var(--surface-card);
+  border-radius: 12px;
+  border: 1px solid var(--surface-border);
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--surface-border);
+
+  h3 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-color);
+    margin: 0;
+  }
+}
+
+.chart-wrapper {
+  padding: 1.25rem;
+  height: 280px;
+}
+
+// ── Badge ──────────────────────────────────────
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 0.5rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+
+  &.warning {
+    background: rgba(245,158,11,0.12);
+    color: #f59e0b;
+  }
+}
+
+// ── Vencimientos ───────────────────────────────
+.vencimientos-list {
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.vencimiento-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: var(--surface-ground);
+  border: 1px solid var(--surface-border);
+}
+
+.vencimiento-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.vencimiento-id {
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--text-color);
+}
+
+.vencimiento-fecha {
+  font-size: 0.75rem;
+  color: var(--text-color-secondary);
+}
+
+.dias-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: rgba(245,158,11,0.12);
+  color: #f59e0b;
+
+  &.urgent {
+    background: rgba(239,68,68,0.12);
+    color: #ef4444;
+  }
+}
+
+// ── Empty state ────────────────────────────────
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 2rem;
+  color: var(--text-color-secondary);
+
+  i { font-size: 2rem; color: #22c55e; }
+  span { font-size: 0.875rem; }
+}
+
+// ── Table ──────────────────────────────────────
+::ng-deep .p-datatable {
+  .p-datatable-thead > tr > th {
+    background: var(--surface-ground);
+    color: var(--text-color-secondary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-color: var(--surface-border);
+  }
+
+  .p-datatable-tbody > tr {
+    background: var(--surface-card);
+    border-color: var(--surface-border);
+
+    &:hover { background: var(--surface-hover); }
+
+    td {
+      color: var(--text-color);
+      font-size: 0.875rem;
+      border-color: var(--surface-border);
+    }
+  }
+}

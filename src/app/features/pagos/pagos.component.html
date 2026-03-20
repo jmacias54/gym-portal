@@ -1,0 +1,255 @@
+<p-toast />
+
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Pagos</h1>
+      <p class="page-subtitle">Punto de venta e historial de pagos</p>
+    </div>
+    <p-button
+      label="Registrar Pago"
+      icon="pi pi-plus"
+      (onClick)="openNuevoPago()"
+    />
+  </div>
+
+  @if (loading()) {
+    <p-skeleton height="400px" borderRadius="12px" />
+  } @else {
+    <div class="card">
+      <p-table
+        [value]="pagos()"
+        styleClass="p-datatable-sm"
+        [paginator]="true"
+        [rows]="10"
+        [sortField]="'fecha_pago'"
+        [sortOrder]="-1"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th>#</th>
+            <th>Miembro</th>
+            <th>Membresía</th>
+            <th>Método</th>
+            <th>Descuento</th>
+            <th>Total</th>
+            <th>Fecha pago</th>
+            <th>Vencimiento</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-p>
+          <tr>
+            <td class="text-secondary">{{ p.id }}</td>
+            <td>
+              <strong>{{ getMiembroNombre(p.miembro_id) }}</strong>
+            </td>
+            <td>{{ getMembresiaNombre(p.membresia_id) }}</td>
+            <td><p-tag [value]="p.metodo_pago" severity="info" /></td>
+            <td>
+              @if (p.descuento_aplicado > 0) {
+                <span class="descuento"
+                  >-{{
+                    p.descuento_aplicado | currency: "MXN" : "symbol" : "1.0-0"
+                  }}</span
+                >
+              } @else {
+                <span class="text-secondary">—</span>
+              }
+            </td>
+            <td>
+              <strong>{{
+                p.precio_final | currency: "MXN" : "symbol" : "1.0-0"
+              }}</strong>
+            </td>
+            <td>{{ p.fecha_pago | date: "dd/MM/yyyy" }}</td>
+            <td>{{ p.fecha_vencimiento | date: "dd/MM/yyyy" }}</td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="8" class="empty-msg">Sin pagos registrados</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  }
+</div>
+
+<!-- Dialog nuevo pago -->
+<p-dialog
+  header="Registrar Pago"
+  [(visible)]="dialogVisible"
+  [modal]="true"
+  [style]="{ width: '560px' }"
+  [draggable]="false"
+>
+  <form [formGroup]="form" class="dialog-form">
+    <!-- Buscar miembro -->
+    <div class="field">
+      <label>Miembro *</label>
+      <p-select
+        formControlName="miembro_id"
+        [options]="miembros()"
+        optionLabel="nombre"
+        optionValue="id"
+        placeholder="Selecciona un miembro"
+        class="w-full"
+        (onChange)="onMiembroChange($event.value)"
+      >
+        <ng-template pTemplate="item" let-m>
+          {{ m.nombre }} {{ m.apellido }}
+        </ng-template>
+
+        <ng-template pTemplate="selectedItem" let-m>
+          {{ m.nombre }} {{ m.apellido }}
+        </ng-template>
+      </p-select>
+    </div>
+
+    <!-- Membresía activa del miembro -->
+    @if (miembroSeleccionado()) {
+      <div class="membresia-activa-card" [class.vigente]="membresiaActiva()">
+        @if (loadingMembresiaActiva()) {
+          <p-skeleton height="50px" />
+        } @else if (membresiaActiva()) {
+          <div class="membresia-activa-info">
+            <i class="pi pi-check-circle text-success"></i>
+            <div>
+              <span class="ma-label">Membresía activa:</span>
+              <span class="ma-value">{{
+                getMembresiaNombre(membresiaActiva()!.membresia_id)
+              }}</span>
+              <span class="ma-vence"
+                >Vence:
+                {{
+                  membresiaActiva()!.fecha_vencimiento | date: "dd/MM/yyyy"
+                }}</span
+              >
+            </div>
+          </div>
+        } @else {
+          <div class="membresia-activa-info sin-membresia">
+            <i class="pi pi-exclamation-circle"></i>
+            <span>Sin membresía activa</span>
+          </div>
+        }
+      </div>
+    }
+
+    <p-divider />
+
+    <!-- Membresía a contratar -->
+    <div class="field">
+      <label>Membresía *</label>
+      <p-select
+        formControlName="membresia_id"
+        [options]="membresias()"
+        optionLabel="nombre"
+        optionValue="id"
+        placeholder="Selecciona membresía"
+        class="w-full"
+      >
+        <ng-template pTemplate="item" let-m>
+          <div class="membresia-option">
+            <span
+              ><strong>{{ m.nombre }}</strong> ·
+              {{ m.duracion_dias }} días</span
+            >
+            <span class="precio">{{
+              m.precio_base | currency: "MXN" : "symbol" : "1.0-0"
+            }}</span>
+          </div>
+        </ng-template>
+      </p-select>
+    </div>
+
+    <!-- Promoción -->
+    <div class="field">
+      <label>Promoción (opcional)</label>
+      <p-select
+        formControlName="promocion_id"
+        [options]="promociones()"
+        optionLabel="nombre"
+        optionValue="id"
+        placeholder="Sin promoción"
+        [showClear]="true"
+        class="w-full"
+      >
+        <ng-template pTemplate="item" let-p>
+          <div class="promo-option">
+            <span>{{ p.nombre }}</span>
+            <span class="promo-descuento">
+              {{
+                p.tipo_descuento === "porcentaje"
+                  ? p.valor_descuento + "%"
+                  : "$" + p.valor_descuento
+              }}
+            </span>
+          </div>
+        </ng-template>
+      </p-select>
+    </div>
+
+    <!-- Método de pago -->
+    <div class="field">
+      <label>Método de pago *</label>
+      <p-select
+        formControlName="metodo_pago"
+        [options]="metodoPagoOptions"
+        optionLabel="label"
+        optionValue="value"
+        class="w-full"
+      />
+    </div>
+
+    <!-- Preview precio -->
+    @if (precioPreview()) {
+      <div class="precio-preview">
+        <div class="precio-row">
+          <span>Precio base</span>
+          <span>{{
+            precioPreview()!.original | currency: "MXN" : "symbol" : "1.0-0"
+          }}</span>
+        </div>
+        @if (precioPreview()!.descuento > 0) {
+          <div class="precio-row descuento-row">
+            <span>Descuento</span>
+            <span
+              >-{{
+                precioPreview()!.descuento
+                  | currency: "MXN" : "symbol" : "1.0-0"
+              }}</span
+            >
+          </div>
+        }
+        <div class="precio-divider"></div>
+        <div class="precio-row total-row">
+          <span>Total a pagar</span>
+          <span>{{
+            precioPreview()!.final | currency: "MXN" : "symbol" : "1.0-0"
+          }}</span>
+        </div>
+        <div class="precio-row duracion-row">
+          <span>Duración</span>
+          <span>{{ precioPreview()!.duracion }} días</span>
+        </div>
+      </div>
+    }
+  </form>
+
+  <ng-template pTemplate="footer">
+    <p-button
+      label="Cancelar"
+      [text]="true"
+      severity="secondary"
+      (onClick)="dialogVisible.set(false)"
+    />
+    <p-button
+      label="Confirmar pago"
+      icon="pi pi-check"
+      [loading]="saving()"
+      [disabled]="form.invalid"
+      (onClick)="onSave()"
+    />
+  </ng-template>
+</p-dialog>

@@ -1,0 +1,53 @@
+<p-toast />
+<div class="flex align-items-center justify-content-center min-h-screen bg-gray-100">
+  <p-card header="Gym Portal" subheader="Inicia sesión en tu cuenta" [style]="{ width: '400px' }">
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="flex flex-column gap-3">
+
+        <div class="flex flex-column gap-1">
+          <label for="email">Email</label>
+          <input
+            pInputText
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="correo@ejemplo.com"
+            class="w-full"
+          />
+          @if (form.get('email')?.invalid && form.get('email')?.touched) {
+            <small class="text-red-500">Email requerido y válido</small>
+          }
+        </div>
+
+        <div class="flex flex-column gap-1">
+          <label for="password">Contraseña</label>
+          <p-password
+            formControlName="password"
+            [feedback]="false"
+            [toggleMask]="true"
+            styleClass="w-full"
+            inputStyleClass="w-full"
+          />
+          @if (form.get('password')?.invalid && form.get('password')?.touched) {
+            <small class="text-red-500">Contraseña requerida</small>
+          }
+        </div>
+
+        @if (errorMsg) {
+          <p-message severity="error" [text]="errorMsg" />
+        }
+
+        <p-button
+          type="submit"
+          label="Iniciar sesión"
+          [loading]="loading"
+          [disabled]="form.invalid"
+          styleClass="w-full"
+        />
+
+      </div>
+    </form>
+
+  </p-card>
+</div>
